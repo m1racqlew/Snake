@@ -1,0 +1,176 @@
+<Window x:Class="SnakeEvolution.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Snake Evolution" Height="920" Width="1120" MinHeight="820" MinWidth="980"
+        WindowStartupLocation="CenterScreen" Background="#477C32"
+        Foreground="#FFFFFF" FontFamily="Segoe UI" KeyDown="Window_KeyDown">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#F2F4E8"/>
+            <Setter Property="Foreground" Value="#36552B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,9"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="4,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FFFFFF"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.78"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Background" Value="#F2F4E8"/>
+            <Setter Property="Foreground" Value="#36552B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="MinWidth" Value="160"/>
+        </Style>
+        <Style TargetType="Expander">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="#315D27"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="54"/>
+            <RowDefinition Height="18"/>
+            <RowDefinition Height="600"/>
+            <RowDefinition Height="18"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Верхняя строка статистики -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="СЧЁТ" FontSize="12" FontWeight="Bold" Foreground="#D9E8C9" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ScoreText" Text="0" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text="ОЧКОВ" FontSize="10" FontWeight="Bold" Foreground="#D9E8C9" VerticalAlignment="Center" Margin="8,4,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,28,0">
+                <TextBlock Text="РЕКОРД ДЛИНЫ" FontSize="10" Foreground="#D9E8C9" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock x:Name="RecordText" Text="3" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="SNAKE: EVOLUTION" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" Foreground="#EAF3DF"/>
+        </Grid>
+
+        <!-- Игровое поле всегда по центру окна -->
+        <Grid Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Width="720" Height="600">
+            <Border Background="#A6D84D" CornerRadius="3">
+                <Canvas x:Name="GameCanvas" Width="720" Height="600" Background="#A6D84D" ClipToBounds="True"/>
+            </Border>
+            <Border x:Name="Overlay" Width="330" Padding="22" Background="#F7F9E9" CornerRadius="10"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock x:Name="OverlayTitle" Text="ЗМЕЙКА" FontSize="25" FontWeight="Bold" Foreground="#385B2B" TextAlignment="Center"/>
+                    <TextBlock x:Name="OverlayMessage" Text="Нажми «Начать», чтобы играть" Foreground="#627A4D" TextWrapping="Wrap" TextAlignment="Center" Margin="0,9,0,12"/>
+                    <TextBlock Text="Стрелки или WASD — движение · Пробел — пауза" Foreground="#82966C" FontSize="10" TextAlignment="Center" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Управление и настройки расположены под полем, а не сбоку -->
+        <Grid Grid.Row="4" Margin="-4,0,-4,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="StartButton" Content="▶  Начать" Click="StartButton_Click"/>
+                <Button Content="Ⅱ  Пауза" Click="PauseButton_Click"/>
+                <Button Content="↻  Заново" Click="RestartButton_Click"/>
+                <Button Content="☰  Условия" Click="ConditionsButton_Click"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="РЕЖИМ" Foreground="#D9E8C9" FontSize="10" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="ModeCombo" SelectedIndex="0" SelectionChanged="ModeCombo_SelectionChanged">
+                    <ComboBoxItem Content="Классический"/>
+                    <ComboBoxItem Content="Усложнённый"/>
+                </ComboBox>
+                <TextBlock Text="   УРОВЕНЬ" Foreground="#D9E8C9" FontSize="10" VerticalAlignment="Center" Margin="8,0,6,0"/>
+                <TextBlock x:Name="LevelText" Text="1" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text="   ДЛИНА" Foreground="#D9E8C9" FontSize="10" VerticalAlignment="Center" Margin="8,0,6,0"/>
+                <TextBlock x:Name="LengthText" Text="3" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="5" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock x:Name="StatusText" Text="Собирай фрукты и избегай столкновений" FontSize="11" Foreground="#E3EED8" TextWrapping="Wrap"/>
+                <TextBlock x:Name="EventText" Text="Рекорд сохраняется отдельно для каждого режима" FontSize="10" Foreground="#C8DDB8" Margin="0,5,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="C#  /  WPF  /  EVENTS" FontSize="9" Foreground="#C8DDB8" VerticalAlignment="Bottom"/>
+        </Grid>
+
+        <!-- Модальное окно справки: затемняет игру и ставит её на паузу -->
+        <Grid x:Name="HelpOverlay" Grid.RowSpan="6" Panel.ZIndex="20" Visibility="Collapsed" Background="#B20F1D0B">
+            <Border Width="650" MaxHeight="760" Background="#F3F6E8" CornerRadius="14" Padding="22"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,14">
+                        <StackPanel DockPanel.Dock="Left">
+                            <TextBlock Text="УСЛОВИЯ И ПРАВИЛА" FontSize="21" FontWeight="Bold" Foreground="#385B2B"/>
+                            <TextBlock Text="Игра остановлена, пока это окно открыто" FontSize="11" Foreground="#71845D" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <Button DockPanel.Dock="Right" Content="✕" Padding="12,7" Click="CloseConditionsButton_Click"/>
+                    </DockPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Expander x:Name="ModifiersExpander" IsExpanded="False" Background="#315D27" Foreground="#FFFFFF" Padding="10" Margin="0,0,0,9">
+                                <Expander.Header><TextBlock Text="✦  Модификаторы и их действие" FontWeight="Bold" Foreground="#FFFFFF"/></Expander.Header>
+                                <StackPanel Margin="4,8,4,4">
+                                    <TextBlock Text="ПОЛЕЗНЫЕ" Foreground="#C8E7A8" FontWeight="Bold" Margin="0,0,0,5"/>
+                                    <TextBlock Text="🐢 Замедление — скорость ниже на 30%, действует 45 ходов." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="🛡️ Щит — один раз спасает от столкновения; после этого нужно повернуть." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="👻 Призрак — можно проходить сквозь препятствия и собственное тело 45 ходов. Границы поля остаются опасными." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="↓ Укорочение — убирает до 3 сегментов хвоста." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="🧲 Магнит — +1 очко, когда еда находится рядом, действует 45 ходов." TextWrapping="Wrap" Margin="0,2"/>
+                                    <Separator Background="#70965A" Margin="0,7"/>
+                                    <TextBlock Text="НЕГАТИВНЫЕ" Foreground="#FFD4B2" FontWeight="Bold" Margin="0,0,0,5"/>
+                                    <TextBlock Text="⚡ Ускорение — скорость выше на 45%, действует 45 ходов." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="↑ Рост — сразу добавляет 4 сегмента, из-за чего сложнее маневрировать." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="Каждый значок модификатора исчезает через 50 ходов, если его не подобрать." Foreground="#D9E8C9" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Expander>
+                            <Expander x:Name="FoodExpander" IsExpanded="False" Background="#315D27" Foreground="#FFFFFF" Padding="10" Margin="0,0,0,9">
+                                <Expander.Header><TextBlock Text="🍎  Еда и очки" FontWeight="Bold" Foreground="#FFFFFF"/></Expander.Header>
+                                <StackPanel Margin="4,8,4,4">
+                                    <TextBlock Text="🍎 Яблоко — +10 очков." Margin="0,2"/>
+                                    <TextBlock Text="🍌 Банан — +25 очков." Margin="0,2"/>
+                                    <TextBlock Text="🍇 Виноград — +20 очков." Margin="0,2"/>
+                                    <TextBlock Text="☠ Ядовитая ягода — +5 очков, но убирает 2 сегмента." Foreground="#FFD2C4" TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="Любая еда исчезает через 80 ходов. Затем появляется новая — подбирать вредную ягоду ради обновления не нужно." Foreground="#D9E8C9" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Expander>
+                            <Expander x:Name="RulesExpander" IsExpanded="False" Background="#315D27" Foreground="#FFFFFF" Padding="10" Margin="0,0,0,9">
+                                <Expander.Header><TextBlock Text="⌨  Управление и правила" FontWeight="Bold" Foreground="#FFFFFF"/></Expander.Header>
+                                <StackPanel Margin="4,8,4,4">
+                                    <TextBlock Text="Стрелки или WASD — движение. Пробел — пауза. Enter — начать." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="Еда увеличивает счёт и обычно длину змеи. Скорость постепенно растёт вместе с длиной." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="Столкновение с границей поля завершает игру. Обычно опасны также собственное тело и препятствия, но призрак временно позволяет проходить сквозь них." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock Text="Рекорд максимальной длины сохраняется отдельно для каждого режима." TextWrapping="Wrap" Margin="0,2"/>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                        <Button Content="Закрыть и продолжить" Padding="18,10" Click="CloseConditionsButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
